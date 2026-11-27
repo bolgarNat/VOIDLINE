@@ -68,7 +68,7 @@ public class RegistrationController : Controller
             JsonSerializer.Serialize(model));
 
         var emailModel = new EmailModel();
-        emailModel.Email = model.Email;
+        emailModel.fpEmail = model.Email;
 
         await SendEmail(emailModel); 
 
@@ -86,9 +86,9 @@ public class RegistrationController : Controller
             registrationModel = JsonSerializer.Deserialize<RegistrationModel>(json);
         }
 
-        if (emailModel.Email == String.Empty)
+        if (emailModel.fpEmail == String.Empty)
         {
-            emailModel.Email = registrationModel.Email;
+            emailModel.fpEmail = registrationModel.Email;
         }
 
         if (!ModelState.IsValid)
@@ -96,7 +96,7 @@ public class RegistrationController : Controller
             // че-то
         }
 
-        if (await _emailService.SendEmail(emailModel.Email, null, null))
+        if (await _emailService.SendEmail(emailModel.fpEmail, null, null))
         {
             TempData["CodeVarification"] = true;
             TempData["ControllerName"] = "Registration";

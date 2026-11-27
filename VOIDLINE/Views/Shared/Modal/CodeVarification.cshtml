@@ -1,49 +1,37 @@
-﻿<div class="modal-overlay active" id="cv_modal">
-	<div class="modal">
-		<div class="container-add-to-basket">
-			<button style="font-size: 12pt;" onclick="change_cv_modal_visability()">
-				×
-			</button>
+﻿@using VOIDLINE.Enums
+
+
+<dialog id=@ModalEnum.CodeVarificationModal>
+	<div class="container-right">
+		<button onclick="closeModal('@ModalEnum.CodeVarificationModal')">×</button>
+	</div>
+
+	<p style="font-size: 14pt">Please enter the 4-digit verification code we sent via email</p>
+
+	<form method="post"
+		  asp-controller=@ViewData["Controller"]
+		  asp-action="CodeVarification"
+		  id="cv-modal-form">
+
+		<div class="modal-container">
+			<input type="text" class="cv" name="digit1" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+			<input type="text" class="cv" name="digit2" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+			<input type="text" class="cv" name="digit3" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+			<input type="text" class="cv" name="digit4" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
 		</div>
 
-		<p style="font-size: 14pt">Please enter the 4-digit verification code we sent via email</p>
+		<div class="validation-error" id="cv-error" style="padding-left:3px; font-size:14pt;"></div>
 
-		<form asp-controller="@TempData["ControllerName"]"
-			  asp-action="CodeVarification"
-			  method="post"
-			  id="codeForm">
+		<a id="change-email">
+			<p>Change email</p>
+		</a>
 
-			<div class="container-cv">
-				<input type="text" class="cv" name="digit1" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off"/>
-				<input type="text" class="cv" name="digit2" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
-				<input type="text" class="cv" name="digit3" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
-				<input type="text" class="cv" name="digit4" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+		<a asp-action="ResentCode" id="resent-code">
+			<p>Resend code</p>
+		</a>
 
-			</div>
-
-			<div class="validation-error" style="padding-left:3px; font-size:11pt;">@TempData["CodeError"]</div>
-
-			<a onclick="resend_email_form()">
-				<p>Change email</p>
-			</a>
-
-			<a onclick="resend_code_form()">
-				<p>Resend code</p>
-			</a>
-
-			<input type="submit" value="Enter">
-		</form>
-
-		<form asp-controller="@TempData["ControllerName"]"
-			  asp-action="@TempData["ActionName"]"
-			  method="post"
-			  id="resend_code">
-		</form>
-
-		<form asp-controller="@TempData["ControllerName"]"
-			  asp-action="@TempData["ActionChangeEmail"]"
-			  method="@TempData["MethodChangeEmail"]"
-			  id="change_email">
-		</form>
-	</div>
-</div>
+		<div class="modal-container">
+			<button type="submit" class="button-modal">Enter</button>
+		</div>
+	</form>
+</dialog>

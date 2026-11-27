@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using VOIDLINE.Enums;
 using VOIDLINE.Extensions;
 using VOIDLINE.Models;
 using VOIDLINE.Models.Database;
@@ -27,6 +28,7 @@ public class LoginController : Controller
         return View(new LoginModel());
     }
 
+
     [HttpPost("")]
     public async Task<IActionResult> LogIn(LoginModel model)
     {
@@ -47,124 +49,168 @@ public class LoginController : Controller
         return Redirect("/");
     }
 
-    [HttpGet("open-forgot-password")]
-    public async Task<IActionResult> OpenForgetPassword()
+
+    [HttpGet("resent-code")]
+    public async Task<IActionResult> ResentCode()
     {
-        TempData["ForgotPassword"] = true;
-
-        return RedirectToAction(nameof(Login));
-    }
-
-
-    [HttpPost("forgot-password")]
-    public async Task<IActionResult> ForgotPassword(EmailModel model)
-    {
-        TempData["ForgotPassword"] = true;
-
-        if (model.Email != String.Empty)
+        string? email = HttpContext.Session.GetString("Email");
+        if (email != null)
         {
-            HttpContext.Session.SetString(
-                "EmailModel", JsonSerializer.Serialize(model));
-
-            if (!ModelState.IsValid)
-                return View("Login");
-        }
-        else
-        {
-            var json = HttpContext.Session.GetString("EmailModel");
-            model = JsonSerializer.Deserialize<EmailModel>(json);
-        }
-
-        using (var context = new DBContext())
-        {
-            var user = context.Users.FirstOrDefault(x => model.Email == x.Email);
-
-            if (user == null)
+            if (!await _emailService.SendEmail(email, null, null))
             {
-                ViewData["EmailNotFound"] = "User not found";
-                return RedirectToAction(nameof(Login));
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "Could not sent an email on this address"
+                });
             }
+
+            return Ok(new
+            {
+                success = true,
+                nextModal = ModalEnum.CodeVarificationModal.ToString()
+            });
         }
 
-        if (await _emailService.SendEmail(model.Email, null, null))
+        return BadRequest(new
         {
-            TempData["CodeVarification"] = true;
-            TempData["ForgotPassword"] = false;
-
-            TempData["ControllerName"] = "Login";
-            TempData["ActionName"] = "ForgotPassword";
-            TempData["ActionChangeEmail"] = "OpenForgetPassword";
-            TempData["MethodChangeEmail"] = "get";
-            TempData["ChangeEmailOnClick"] = "change_fp_modal_visability();change_cv_modal_visability()";
-
-            TempData["Code"] = _emailService.GetMessageModel().GetCode();
-        }
-        else
-        {
-            ViewData["SendEmailError"] = "Cannot send an email";
-        }
-
-        return RedirectToAction(nameof(Login));
+            success = false,
+            error = "Could not find an address to send email, please type it again"
+        });
     }
 
 
-    [HttpPost("enter-code")]
+    [HttpPost("forget-password")]
+    public async Task<IActionResult> ForgetPassword(EmailModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(new
+            {
+                success = false,
+                validationErrors = ModelState.ToDictionary(
+                    x => x.Key,
+                    x => x.Value!.Errors.Select(e => e.ErrorMessage).ToArray()
+                ),
+                parameters = ModelState.Keys.ToArray()
+            });
+        }
+
+        if (!await _emailService.SendEmail(model.fpEmail, null, null))
+        {
+            return BadRequest(new
+            {
+                success = false,
+                error = "Could not sent an email on this address"
+            });
+        }
+
+        HttpContext.Session.SetString("Code", _emailService.GetMessageModel().GetCode());
+        HttpContext.Session.SetString("Email", model.fpEmail);
+
+        ViewData["Controller"] = "Login";
+        ViewData["ChangeEmailId"] = "change-email";
+
+        return Ok(new
+        {
+            success = true,
+            nextModal = ModalEnum.CodeVarificationModal.ToString()
+        });
+    }
+
+
+    [HttpPost("code-varification")]
     public async Task<IActionResult> CodeVarification(string digit1, string digit2, string digit3, string digit4)
     {
         string code = digit1 + digit2 + digit3 + digit4;
-
-        if (code == TempData["Code"]!.ToString())
+        
+        try
         {
-            TempData["NewPassword"] = true;
-        }
-        else
-        {
-            TempData["CodeError"] = "Entered code is wrong";
-            TempData["CodeVarification"] = true;
-        }
+            string? sendedCode = HttpContext.Session.GetString("Code");
 
-        return RedirectToAction(nameof(Login));
+            if (code == sendedCode)
+            {
+                return Ok(new
+                {
+                    success = true,
+                    nextModal = ModalEnum.NewPasswordModal.ToString()
+                });
+            }
+
+            else
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    error = "Wrong code"
+                });
+            }
+        }
+        catch
+        {
+            return BadRequest(new
+            {
+                success = false,
+                error = "Code proccess error"
+            });
+        }
     }
 
     [HttpPost("new-password")]
     public async Task<IActionResult> NewPassword(PasswordModel newPasswordModel)
     {
-        TempData["NewPassword"] = true;
-
         if (!ModelState.IsValid)
-            return View("Login");
+        {
+            return BadRequest(new
+            {
+                success = false,
+                validationErrors = ModelState.ToDictionary(
+                    x => x.Key,
+                    x => x.Value!.Errors.Select(e => e.ErrorMessage).ToArray()
+                ),
+                parameters = ModelState.Keys.ToArray()
+            });
+        }
 
         if (newPasswordModel.Password != newPasswordModel.ConfirmPassword)
         {
-            ViewData["PasswordError"] = "Passwords do not match";
-            return RedirectToAction(nameof(Login));
+            return BadRequest(new
+            {
+                success = false,
+                error = "Confirm password do not match with password"
+            });
         }
 
         try
         {
-            var json = HttpContext.Session.GetString("EmailModel");
-            EmailModel? emailModel = JsonSerializer.Deserialize<EmailModel>(json);
+            string? email = HttpContext.Session.GetString("Email");
 
             using DBContext context = new DBContext();
-
-            var user = await context.Users.FirstOrDefaultAsync(x => emailModel.Email == x.Email);
-            if (user is null)
             {
-                ViewData["PasswordError"] = "User not found";
-                return RedirectToAction(nameof(Login));
+                var user = await context.Users.FirstOrDefaultAsync(x => email == x.Email);
+                if (user is null)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        error = "User not found"
+                    });
+                }
+
+                user.Password = _passwordService.PasswordConvert(newPasswordModel.Password);
+
+                await context.SaveChangesAsync();
             }
 
-            user.Password = _passwordService.PasswordConvert(newPasswordModel.Password);
-
-            await context.SaveChangesAsync();
-
-            TempData["NewPassword"] = false;
-            return RedirectToAction(nameof(Login));
+            return Ok(new { success = true });
         }
         catch (Exception ex)
         {
-            ViewData["PasswordError"] = "Cannot access database";
-            return RedirectToAction(nameof(Login));
+            return BadRequest(new
+            {
+                success = false,
+                error = "Cannot access database"
+            });
         }
     }
 }

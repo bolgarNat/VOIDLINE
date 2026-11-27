@@ -39,6 +39,10 @@ body {
     flex-direction: column;
 }
 
+    body:has(dialog[open]) {
+        overflow: hidden;
+    }
+
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
@@ -132,6 +136,11 @@ aside,
     margin-bottom: 5px;
 }
 
+.container-right {
+    display: flex;
+    justify-content: flex-end;
+}
+
 .container-add-to-basket {
     margin-left: 15px;
     margin-right: 15px;
@@ -141,6 +150,16 @@ aside,
 }
 
 .button-add-to-basket {
+}
+
+dialog {
+    border: none;
+    border-radius: 10px;
+    background: var(--secondary-bg);
+}
+
+input {
+    margin-bottom: 10px;
 }
 
 .button-add-one, .button-delete-one {
@@ -308,9 +327,14 @@ input[type=text] {
         margin: 3px;
     }
 
-.container-cv {
+.modal-container {
     display: flex;
     justify-content: center;
+}
+
+.button-modal {
+    min-width: calc(100% - 150px);
+    margin-bottom: 20px;
 }
 
 label {
