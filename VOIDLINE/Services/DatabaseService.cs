@@ -7,8 +7,6 @@ public class DatabaseService<T> where T : class
 {
     private readonly DBContext _context;
 
-    private readonly Type type = typeof(T);
-
     public DatabaseService(DBContext context)
     {
         _context = context;

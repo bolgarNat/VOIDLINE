@@ -1,15 +1,15 @@
 ﻿@using VOIDLINE.Enums
 
 
-<dialog id=@ModalEnum.CodeVarificationModal>
+<dialog id=@ModalEnum.CodeVarificationModalLogin>
 	<div class="container-right">
-		<button onclick="closeModal('@ModalEnum.CodeVarificationModal')">×</button>
+		<button onclick="closeModal('@ModalEnum.CodeVarificationModalLogin')">×</button>
 	</div>
 
 	<p style="font-size: 14pt">Please enter the 4-digit verification code we sent via email</p>
 
 	<form method="post"
-		  asp-controller=@ViewData["Controller"]
+		  asp-controller="Login"
 		  asp-action="CodeVarification"
 		  id="cv-modal-form">
 
@@ -22,13 +22,15 @@
 
 		<div class="validation-error" id="cv-error" style="padding-left:3px; font-size:14pt;"></div>
 
-		<a id="change-email">
+		<button id="change-email" disabled>
 			<p>Change email</p>
-		</a>
+		</button>
 
-		<a asp-action="ResentCode" id="resent-code">
+		<button asp-action="ResentCode" id="resent-code" disabled>
 			<p>Resend code</p>
-		</a>
+		</button>
+
+		<div id="timer"></div>
 
 		<div class="modal-container">
 			<button type="submit" class="button-modal">Enter</button>

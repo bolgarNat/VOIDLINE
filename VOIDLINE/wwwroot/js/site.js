@@ -13,6 +13,8 @@ const fpModalForm = document.getElementById("fp-modal-form");
 const cvModalForm = document.getElementById("cv-modal-form");
 const npModalForm = document.getElementById("np-modal-form");
 
+const registrationForm = document.getElementById("registration-form")
+
 function openModal(modal) {
     document.getElementById(modal).showModal();
     document.body.classList.add("scroll-lock");
@@ -21,6 +23,23 @@ function closeModal(modal) {
     document.getElementById(modal).close();
     document.body.classList.remove("scroll-lock");
 }
+
+// colldown between email sends
+const timer = document.getElementById("timer");
+var seconds = 10;
+function updateTime() {
+    timer.textContent = seconds;
+    if (seconds > 0)
+        seconds--;
+    else {
+        resentCodeBtn.disabled = false;
+        changeEmailBtn.disabled = false;
+    }
+}
+if (timer) {
+    setInterval(updateTime, 1000);
+}
+
 
 if (fpModalForm) {
     fpModalForm.addEventListener("submit", event => {
@@ -64,9 +83,14 @@ if (npModalForm) {
 changeEmailBtn = document.getElementById("change-email")
 if (changeEmailBtn) {
     changeEmailBtn.addEventListener("click", () => {
-        fpModalForm.parentElement.showModal();
-
-        cvModalForm.parentElement.close();
+        try {
+            // if modal was open from Login page -> have a partial with FogrotPassword modal window -> won't throw an exception here
+            fpModalForm.parentElement.showModal();
+        }
+        finally {
+            // will close the modal window in any case
+            cvModalForm.parentElement.close();
+        }
     });
 }
 
@@ -78,6 +102,46 @@ if (resentCodeBtn) {
             document.getElementById("cv-error")
         );
     });
+}
+
+
+if (registrationForm) {
+    registrationForm.addEventListener("submit", event => {
+        openCvModal(
+            event,
+            document.getElementById("registration-error")
+        );
+    });
+}
+
+
+// open CodeVarification modal after registration
+async function openCvModal(event, errorField) {
+    event.preventDefault();
+
+    try {
+        const form = event.currentTarget;
+
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form)
+        });
+
+        const result = await response.json();
+
+        if (response.ok || result.success) {
+            if (result.nextModal) {
+                openModal(result.nextModal);
+            }
+        }
+    }
+    catch {
+        console.log("Server connection error.");
+
+        if (errorField) {
+            errorField.textContent = "Server connection error.";
+        }
+    }
 }
 
 
@@ -104,6 +168,9 @@ async function resentCode(event, errorField) {
             errorField.textContent = "Server connection error.";
         }
     }
+
+    seconds = 10;
+    resentCodeBtn.disabled = true;
 }
 
 
@@ -130,7 +197,7 @@ async function submitModalForm(modal, event, form, validationErrorFields, errorF
                     }
                 }
             }
-            else if (result.error) {
+            else if (result.error && errorField) {
                 errorField.textContent = result.error;
             }
             return;

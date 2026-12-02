@@ -14,4 +14,8 @@ public partial class User
     public string Email { get; set; } = null!;
 
     public byte[] Password { get; set; } = null!;
+
+    public Guid? Roleid { get; set; }
+
+    public virtual Role? Role { get; set; }
 }

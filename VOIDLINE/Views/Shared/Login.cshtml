@@ -20,7 +20,7 @@
 				<p>Forget password?</p>
 			</button>
 
-			<a asp-controller="Registration">
+			<a asp-controller="Registration" asp-action="Registration">
 				<p>Do not have an account?</p>
 			</a>
 
@@ -34,7 +34,7 @@
 <partial name="Modal/ForgotPassword"
 		 model="new EmailModel()"/>
 
-<partial name="Modal/CodeVarification" />
+<partial name="Modal/CodeVarificationLogin" />
 
 <partial name="Modal/NewPassword"
 		 model="new PasswordModel()" />

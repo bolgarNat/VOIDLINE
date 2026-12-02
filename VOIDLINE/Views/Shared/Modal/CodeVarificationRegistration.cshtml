@@ -1,0 +1,39 @@
+﻿@using VOIDLINE.Enums
+
+
+<dialog id=@ModalEnum.CodeVarificationModalRegistration>
+	<div class="container-right">
+		<button onclick="closeModal('@ModalEnum.CodeVarificationModalRegistration')">×</button>
+	</div>
+
+	<p style="font-size: 14pt">Please enter the 4-digit verification code we sent via email</p>
+
+	<form method="post"
+		  asp-controller="Registration"
+		  asp-action="CodeVarification"
+		  id="cv-modal-form">
+
+		<div class="modal-container">
+			<input type="text" class="cv" name="digit1" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+			<input type="text" class="cv" name="digit2" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+			<input type="text" class="cv" name="digit3" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+			<input type="text" class="cv" name="digit4" maxLength="1" size="1" min="0" max="9" pattern="[0-9]{1}" autocomplete="off" />
+		</div>
+
+		<div class="validation-error" id="cv-error" style="padding-left:3px; font-size:14pt;"></div>
+
+		<button id="change-email">
+			<p>Change email</p>
+		</button>
+
+		<button asp-action="ResentCode" id="resent-code" disabled>
+			<p>Resend code</p>
+		</button>
+
+		<div id="timer"></div>
+
+		<div class="modal-container">
+			<button type="submit" class="button-modal">Enter</button>
+		</div>
+	</form>
+</dialog>

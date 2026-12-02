@@ -2,7 +2,8 @@
 
 public enum ModalEnum
 {
-    CodeVarificationModal,
+    CodeVarificationModalLogin,
+    CodeVarificationModalRegistration,
     ForgotPasswordModal,
     NewPasswordModal
 }

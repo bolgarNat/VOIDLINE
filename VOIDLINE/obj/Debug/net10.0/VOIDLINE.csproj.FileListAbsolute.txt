@@ -185,9 +185,8 @@ C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\bin\Debug\net10.0\zh-Hans\Mi
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.resources.dll
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\bin\Debug\net10.0\Npgsql.dll
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\bin\Debug\net10.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll
-C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\bin\Debug\net10.0\MailKit.dll
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\bin\Debug\net10.0\MimeKit.Core.dll
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\obj\Debug\net10.0\compressed\415w9lw4rd-{0}-yy93z5zov3-yy93z5zov3.gz
 C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\obj\Debug\net10.0\compressed\gzegdillc8-{0}-t7p6tdqnm5-t7p6tdqnm5.gz
-C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\obj\Debug\net10.0\compressed\ezm1zofju1-{0}-xqg9exgzhr-xqg9exgzhr.gz
+C:\Users\Asus\source\repos\ASPNET\VOIDLINE\VOIDLINE\obj\Debug\net10.0\compressed\ezm1zofju1-{0}-62fvm5qf9m-62fvm5qf9m.gz

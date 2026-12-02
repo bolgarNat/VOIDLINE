@@ -1,10 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 using VOIDLINE.Enums;
-using VOIDLINE.Extensions;
 using VOIDLINE.Models;
-using VOIDLINE.Models.Database;
 using VOIDLINE.Services;
 
 namespace VOIDLINE.Controllers;
@@ -12,14 +8,11 @@ namespace VOIDLINE.Controllers;
 [Route("login")]
 public class LoginController : Controller
 {
-    private readonly PasswordService _passwordService;
+    private readonly AccountVerificationService _accountVerificationService;
 
-    private readonly EmailService _emailService;
-
-    public LoginController(PasswordService passwordService, EmailService emailService)
+    public LoginController(AccountVerificationService accountVerificationService)
     {
-        _passwordService = passwordService;
-        _emailService = emailService;
+        _accountVerificationService = accountVerificationService;
     }
 
     [HttpGet("")]
@@ -30,20 +23,17 @@ public class LoginController : Controller
 
 
     [HttpPost("")]
-    public async Task<IActionResult> LogIn(LoginModel model)
+    public IActionResult LogIn(LoginModel model)
     {
         if (!ModelState.IsValid)
             return View(model);
 
-        using (var context = new DBContext())
+        string? varificateUser = _accountVerificationService.VarificateUser(model);
+
+        if (varificateUser != null)
         {
-            var user = context.Users.FirstOrDefault(x => model.Email == x.Email && _passwordService.PasswordConvert(model.Password) == x.Password);
-            
-            if (user == null)
-            {
-                ViewData["LoginError"] = "User not found";
-                return View(model);
-            }
+            ViewData["LoginError"] = varificateUser;
+            return View(model);
         }
 
         return Redirect("/");
@@ -54,28 +44,31 @@ public class LoginController : Controller
     public async Task<IActionResult> ResentCode()
     {
         string? email = HttpContext.Session.GetString("Email");
-        if (email != null)
-        {
-            if (!await _emailService.SendEmail(email, null, null))
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    error = "Could not sent an email on this address"
-                });
-            }
 
-            return Ok(new
+        if (string.IsNullOrEmpty(email))
+        {
+            return BadRequest(new
             {
-                success = true,
-                nextModal = ModalEnum.CodeVarificationModal.ToString()
+                success = false,
+                error = "Could not find an address to send email, please type it again"
             });
         }
 
-        return BadRequest(new
+        string? sent = await _accountVerificationService.SendCodeAsync(email);
+
+        if (sent != null)
         {
-            success = false,
-            error = "Could not find an address to send email, please type it again"
+            return BadRequest(new
+            {
+                success = false,
+                error = sent
+            });
+        }
+
+        return Ok(new
+        {
+            success = true,
+            nextModal = ModalEnum.CodeVarificationModalLogin.ToString()
         });
     }
 
@@ -96,64 +89,46 @@ public class LoginController : Controller
             });
         }
 
-        if (!await _emailService.SendEmail(model.fpEmail, null, null))
+        string? sent = await _accountVerificationService.SendCodeAsync(model.fpEmail);
+
+        if (sent != null)
         {
             return BadRequest(new
             {
                 success = false,
-                error = "Could not sent an email on this address"
+                error = sent
             });
         }
-
-        HttpContext.Session.SetString("Code", _emailService.GetMessageModel().GetCode());
-        HttpContext.Session.SetString("Email", model.fpEmail);
-
-        ViewData["Controller"] = "Login";
-        ViewData["ChangeEmailId"] = "change-email";
 
         return Ok(new
         {
             success = true,
-            nextModal = ModalEnum.CodeVarificationModal.ToString()
+            nextModal = ModalEnum.CodeVarificationModalLogin.ToString()
         });
     }
 
 
     [HttpPost("code-varification")]
-    public async Task<IActionResult> CodeVarification(string digit1, string digit2, string digit3, string digit4)
+    public IActionResult CodeVarification(string digit1, string digit2, string digit3, string digit4)
     {
         string code = digit1 + digit2 + digit3 + digit4;
         
-        try
-        {
-            string? sendedCode = HttpContext.Session.GetString("Code");
+        string? sent = _accountVerificationService.VarificateCode(code);
 
-            if (code == sendedCode)
-            {
-                return Ok(new
-                {
-                    success = true,
-                    nextModal = ModalEnum.NewPasswordModal.ToString()
-                });
-            }
-
-            else
-            {
-                return BadRequest(new
-                {
-                    success = false,
-                    error = "Wrong code"
-                });
-            }
-        }
-        catch
+        if (sent != null)
         {
             return BadRequest(new
             {
                 success = false,
-                error = "Code proccess error"
+                error = sent
             });
         }
+
+        return Ok(new
+        {
+            success = true,
+            nextModal = ModalEnum.NewPasswordModal.ToString()
+        });
     }
 
     [HttpPost("new-password")]
@@ -172,45 +147,16 @@ public class LoginController : Controller
             });
         }
 
-        if (newPasswordModel.Password != newPasswordModel.ConfirmPassword)
+        string? sent = await _accountVerificationService.ConfirmPasswordAsync(newPasswordModel);
+        if (sent != null)
         {
             return BadRequest(new
             {
                 success = false,
-                error = "Confirm password do not match with password"
+                error = sent
             });
         }
-
-        try
-        {
-            string? email = HttpContext.Session.GetString("Email");
-
-            using DBContext context = new DBContext();
-            {
-                var user = await context.Users.FirstOrDefaultAsync(x => email == x.Email);
-                if (user is null)
-                {
-                    return BadRequest(new
-                    {
-                        success = false,
-                        error = "User not found"
-                    });
-                }
-
-                user.Password = _passwordService.PasswordConvert(newPasswordModel.Password);
-
-                await context.SaveChangesAsync();
-            }
-
-            return Ok(new { success = true });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new
-            {
-                success = false,
-                error = "Cannot access database"
-            });
-        }
+        
+        return Ok( new { success = true });
     }
 }

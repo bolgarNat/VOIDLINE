@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-
-namespace VOIDLINE.Models.Database;
+﻿namespace VOIDLINE.Models.Database;
 
 public partial class Size
 {

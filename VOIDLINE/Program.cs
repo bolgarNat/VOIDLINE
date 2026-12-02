@@ -24,10 +24,15 @@ builder.Services.AddSingleton<PasswordService>(sp =>
 
 builder.Services.AddSingleton<LoggerService>();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<AccountVerificationService>();
 
 // Authentication via cookie
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options => options.LoginPath = "/login");
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/login";
+        options.AccessDeniedPath = "/accessdenied";
+    });
 // Authorization
 builder.Services.AddAuthorization();
 
@@ -37,6 +42,8 @@ builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 

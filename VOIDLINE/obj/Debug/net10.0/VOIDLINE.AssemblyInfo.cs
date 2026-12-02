@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("VOIDLINE")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f22c3a94103006e55982c9a4d685ab8b833097eb")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4e6f92fe09ff69745b7bad4e6c691b9297684a5c")]
 [assembly: System.Reflection.AssemblyProductAttribute("VOIDLINE")]
 [assembly: System.Reflection.AssemblyTitleAttribute("VOIDLINE")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
